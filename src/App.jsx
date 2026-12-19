@@ -9,6 +9,8 @@ import { VaultModal, HiddenLetterSection } from './HiddenLetter';
 import { OpenWhenSection } from './OpenWhenEnvelopes';
 import { ScratchCardSection } from './ScratchCard';
 import { SiteLock } from './SiteLock';
+import { StarlightPortraitSection } from './StarlightPortrait';
+import { StoryPortraitSection } from './StoryPortrait';
 
 function HeartModel() {
   const group = useRef();
@@ -359,6 +361,10 @@ function App() {
         <span className="triangle-quote-author">✦ Hamesha sirf tumhare liye — Rehan ❤️ ✦</span>
       </motion.div>
     </section>
+
+    <StarlightPortraitSection />
+
+    <StoryPortraitSection />
 
     <section className="letter-section section-pad">
       <div className="letter-card">
