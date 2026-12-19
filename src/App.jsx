@@ -5,6 +5,10 @@ import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { Heart, Volume2, VolumeX, Sparkles as SparkleIcon, LockKeyhole, ArrowDown, Mail, Play, Pause } from 'lucide-react';
 import * as THREE from 'three';
 import herPhoto from './assets/her-photo.jpg';
+import { VaultModal, HiddenLetterSection } from './HiddenLetter';
+import { OpenWhenSection } from './OpenWhenEnvelopes';
+import { ScratchCardSection } from './ScratchCard';
+import { SiteLock } from './SiteLock';
 
 function HeartModel() {
   const group = useRef();
@@ -63,10 +67,16 @@ const reasons = [
 ];
 
 function App() {
+  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem('site_unlocked') === 'true');
   const [entered, setEntered] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [secret, setSecret] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false);
+  const [hiddenUnlocked, setHiddenUnlocked] = useState(false);
+  const [heartPulse, setHeartPulse] = useState(0);
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const progress = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
@@ -113,6 +123,83 @@ function App() {
     }
     setLetterOpen(!letterOpen);
   };
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    };
+  }, []);
+
+  const handleHeartTap = () => {
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapCountRef.current += 1;
+    setHeartPulse((p) => p + 1);
+
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      if (hiddenUnlocked) {
+        document.getElementById('hidden-letter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        setVaultOpen(true);
+      }
+      return;
+    }
+
+    tapTimerRef.current = setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 3500);
+  };
+
+  const handleUnlockHiddenLetter = () => {
+    setVaultOpen(false);
+    setHiddenUnlocked(true);
+    if (!sessionStorage.getItem('hidden_letter_notified')) {
+      sessionStorage.setItem('hidden_letter_notified', 'true');
+      fetch('https://formsubmit.co/ajax/rehankhan92933@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: '🔐 Secret Alert: She unlocked the Hidden Letter!',
+          _captcha: 'false',
+          _template: 'table',
+          'Status': 'She found the hidden heart trigger, entered the secret word, and is reading the hidden letter right now! ❤️',
+          'Time (IST)': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+        })
+      }).catch((err) => console.log('Hidden letter alert error:', err));
+    }
+  };
+
+  const handleUnlockSite = () => {
+    setUnlocked(true);
+    if (!sessionStorage.getItem('site_unlocked_notified')) {
+      sessionStorage.setItem('site_unlocked_notified', 'true');
+      fetch('https://formsubmit.co/ajax/rehankhan92933@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: '🔓 Website Unlocked: She entered the password!',
+          _captcha: 'false',
+          _template: 'table',
+          'Status': 'Someone entered the correct password and entered your website! ❤️',
+          'Time (IST)': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+        })
+      }).catch(() => {});
+    }
+  };
+
+  if (!unlocked) {
+    return (
+      <AnimatePresence mode="wait">
+        <SiteLock key="site-lock" onUnlock={handleUnlockSite} />
+      </AnimatePresence>
+    );
+  }
 
   return <main>
     <motion.div className="scroll-progress" style={{ width: progress }} />
@@ -299,14 +386,38 @@ function App() {
       </div>
     </section>
 
+    <OpenWhenSection />
+
+    <ScratchCardSection />
+
     <section className="finale section-pad">
-      <div className="final-heart"><Heart size={34} fill="currentColor"/></div>
+      <motion.div
+        key={heartPulse}
+        className="hidden-trigger"
+        onClick={handleHeartTap}
+        animate={heartPulse > 0 ? { scale: [1, 1.26, 1] } : undefined}
+        transition={{ duration: 0.28 }}
+      >
+        <div className="final-heart"><Heart size={34} fill="currentColor"/></div>
+      </motion.div>
       <p className="eyebrow">AND IF YOU REMEMBER JUST ONE THING...</p>
       <h2>You are important.<br/><em>You are appreciated.<br/>You are my first priority.</em></h2>
       <button className="secret-button" onClick={() => setSecret(!secret)}><LockKeyhole size={15}/> {secret ? 'Hide the secret' : 'A tiny secret'}</button>
       <AnimatePresence>{secret && <motion.p className="secret-message" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>No matter how many stars fill the sky, none of them shine quite like you. ✨</motion.p>}</AnimatePresence>
       <p className="ending">Made with love, just for you <Heart size={13} fill="currentColor"/></p>
     </section>
+
+    <AnimatePresence>
+      {hiddenUnlocked && (
+        <HiddenLetterSection onLock={() => setHiddenUnlocked(false)} />
+      )}
+    </AnimatePresence>
+
+    <VaultModal
+      open={vaultOpen}
+      onClose={() => setVaultOpen(false)}
+      onUnlock={handleUnlockHiddenLetter}
+    />
     <footer><span>© A LITTLE UNIVERSE OF LOVE</span><span>BE KIND. LOVE DEEPLY. ✦</span></footer>
   </main>;
 }
