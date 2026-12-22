@@ -15,15 +15,139 @@ const confettiHearts = Array.from({ length: 18 }, (_, i) => {
   };
 });
 
+const MINI_CHAIN_LINKS = 12;
+
+function MiniChainArm({ className, unlocking, delay = 0 }) {
+  return (
+    <div className={`mini-chain-anchor ${className}`} aria-hidden="true">
+      <motion.div
+        className="mini-chain-inner"
+        initial={{ x: 0, opacity: 1 }}
+        animate={unlocking ? { x: 220, y: 18, rotate: 9, opacity: 0 } : { x: 0, opacity: 1 }}
+        transition={{ duration: 0.68, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {Array.from({ length: MINI_CHAIN_LINKS }).map((_, idx) => (
+          <span
+            key={idx}
+            className={`chain-link mini-link ${idx % 2 === 0 ? 'chain-link-flat' : 'chain-link-edge'}`}
+          />
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+// 👉 Jab is card ko unlock karne ka time ho, isko false kar dena
+const CARD_PERMANENTLY_LOCKED = true;
+
+const lockedMessages = [
+  'Arre abhi nahi… ye wala lock sirf sahi waqt pe khulega. 🔒💗',
+  'Itni jaldi bhi kya hai? Chaabi abhi mere paas safe hai. 😌',
+  'Locked by Rehan — abhi bas wait karo, surprise worth it hoga. ❤️'
+];
+
+function MiniCardLock({ isShaking, onTapLocked }) {
+  return (
+    <div className={`scratch-chain-overlay ${isShaking ? 'is-shaking' : ''}`}>
+      <MiniChainArm className="mini-chain-tl" unlocking={false} />
+      <MiniChainArm className="mini-chain-tr" unlocking={false} />
+      <MiniChainArm className="mini-chain-bl" unlocking={false} />
+      <MiniChainArm className="mini-chain-br" unlocking={false} />
+
+      <motion.button
+        type="button"
+        className={`mini-padlock-btn ${isShaking ? 'is-shaking' : ''}`}
+        onClick={onTapLocked}
+        aria-label="Locked surprise card"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.94 }}
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <svg
+          className="heart-padlock-svg"
+          viewBox="0 0 120 126"
+          width="76"
+          height="80"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="miniShackle" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f8e8ee" />
+              <stop offset="30%" stopColor="#c4a6b5" />
+              <stop offset="60%" stopColor="#6f5868" />
+              <stop offset="100%" stopColor="#e8c8d5" />
+            </linearGradient>
+            <linearGradient id="miniHeartBody" x1="18%" y1="10%" x2="85%" y2="95%">
+              <stop offset="0%" stopColor="#ff76a9" />
+              <stop offset="38%" stopColor="#cc3372" />
+              <stop offset="76%" stopColor="#7e1a4a" />
+              <stop offset="100%" stopColor="#490f2d" />
+            </linearGradient>
+          </defs>
+
+          <path
+            d="M39 58 V37 C39 18 81 18 81 37 V58"
+            fill="none"
+            stroke="url(#miniShackle)"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <path
+            d="M42 52 V37 C42 22 78 22 78 37"
+            fill="none"
+            stroke="rgba(255,255,255,0.4)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+
+          <path
+            d="M60 114 C60 114 14 86 14 57 C14 40 28 31 41 36 C50 39 56 47 60 53 C64 47 70 39 79 36 C92 31 106 40 106 57 C106 86 60 114 60 114 Z"
+            fill="url(#miniHeartBody)"
+            stroke="#ffdbe8"
+            strokeWidth="2.6"
+          />
+          <circle
+            cx="60"
+            cy="68"
+            r="7.5"
+            fill="#1b0714"
+            stroke="rgba(255,198,219,0.5)"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M56.2 72 L53.5 89 H66.5 L63.8 72 Z"
+            fill="#1b0714"
+            stroke="rgba(255,198,219,0.5)"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        <span className="mini-padlock-label">Locked</span>
+      </motion.button>
+    </div>
+  );
+}
+
 export function ScratchCardSection() {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef(null);
   const moveCountRef = useRef(0);
+  const shakeTimerRef = useRef(null);
+  const [isShaking, setIsShaking] = useState(false);
+  const [tapCount, setTapCount] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [progress, setProgress] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
 
   const paintCover = useCallback(() => {
     const canvas = canvasRef.current;
@@ -193,6 +317,16 @@ export function ScratchCardSection() {
     requestAnimationFrame(() => paintCover());
   };
 
+  const handleTapLocked = () => {
+    setTapCount((c) => c + 1);
+    setIsShaking(false);
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    requestAnimationFrame(() => {
+      setIsShaking(true);
+      shakeTimerRef.current = setTimeout(() => setIsShaking(false), 450);
+    });
+  };
+
   return (
     <section className="scratch-section section-pad">
       <div className="section-heading">
@@ -256,10 +390,23 @@ export function ScratchCardSection() {
             onPointerCancel={handlePointerUp}
             aria-label="Scratch off rose gold layer to reveal your surprise pass"
           />
+
+          {CARD_PERMANENTLY_LOCKED && (
+            <MiniCardLock
+              isShaking={isShaking}
+              onTapLocked={handleTapLocked}
+            />
+          )}
         </div>
 
         <div className="scratch-meta">
-          {!revealed ? (
+          {CARD_PERMANENTLY_LOCKED ? (
+            <span className="scratch-locked-msg">
+              {tapCount > 0
+                ? lockedMessages[(tapCount - 1) % lockedMessages.length]
+                : 'Ye wala surprise abhi chains mein locked hai 🔒'}
+            </span>
+          ) : !revealed ? (
             <span>
               {progress > 0.04
                 ? `Thoda sa aur… ${Math.min(100, Math.round((progress / 0.45) * 100))}% revealed`

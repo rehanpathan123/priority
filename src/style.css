@@ -1334,3 +1334,299 @@
     animation: none;
   }
 }
+
+/* === Metallic Chain-Lock Upgrade for SiteLock === */
+.chain-lock-screen {
+  perspective: 900px;
+}
+
+.chain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.chain-arm-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 50%;
+}
+
+.chain-arm-inner {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transform-origin: 0 50%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.72));
+}
+
+.is-shaking {
+  animation: chainRattle 0.42s ease-in-out;
+}
+
+@keyframes chainRattle {
+  0%, 100% { translate: 0 0; }
+  16% { translate: -9px 1px; }
+  32% { translate: 9px -1px; }
+  48% { translate: -6px 1px; }
+  64% { translate: 6px -1px; }
+  82% { translate: -3px 0; }
+}
+
+/* Angle all 4 metallic chain strands out to each screen corner */
+.chain-tl {
+  transform: translate(0, -50%) rotate(-152deg);
+}
+
+.chain-tr {
+  transform: translate(0, -50%) rotate(-28deg);
+}
+
+.chain-bl {
+  transform: translate(0, -50%) rotate(152deg);
+}
+
+.chain-br {
+  transform: translate(0, -50%) rotate(28deg);
+}
+
+.chain-link {
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Broad oval face-on chain link with brushed rose-silver metallic bevel */
+.chain-link-flat {
+  width: 58px;
+  height: 28px;
+  border-radius: 999px;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(#0c0611, #0c0611) padding-box,
+    linear-gradient(145deg, #f6e1ea 0%, #a58796 28%, #4d3946 52%, #e6c6d4 76%, #6e5362 100%) border-box;
+  margin-left: -11px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.25),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+.chain-link-flat:first-child {
+  margin-left: 0;
+}
+
+/* Side-on interlocking bar link that visually threads through neighboring ovals */
+.chain-link-edge {
+  width: 48px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fae8ef 0%, #c8aab8 34%, #6a5261 72%, #3a2a35 100%);
+  margin-left: -18px;
+  z-index: 2;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.chain-lock-card {
+  position: relative;
+  z-index: 3;
+  padding-top: 26px;
+  border: 1px solid rgba(255, 178, 206, 0.36);
+  box-shadow:
+    0 34px 100px rgba(0, 0, 0, 0.76),
+    0 0 75px rgba(232, 79, 137, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.chain-lock-card.is-unlocking {
+  border-color: rgba(255, 210, 226, 0.72);
+  box-shadow:
+    0 34px 110px rgba(0, 0, 0, 0.68),
+    0 0 120px rgba(255, 118, 169, 0.38);
+}
+
+.chain-padlock-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: -6px auto 6px;
+  width: 112px;
+  height: 112px;
+}
+
+.heart-padlock-svg {
+  filter: drop-shadow(0 12px 26px rgba(255, 62, 140, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+  overflow: visible;
+}
+
+.unlock-burst-ring {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2.5px solid #ffb8d4;
+  box-shadow: 0 0 28px rgba(255, 120, 172, 0.8), inset 0 0 20px rgba(255, 170, 205, 0.5);
+  pointer-events: none;
+}
+
+.chain-input-key {
+  position: absolute;
+  left: 14px;
+  color: #e2a4bc;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chain-lock-input {
+  padding-left: 42px;
+  padding-right: 42px;
+}
+
+.chain-lock-input:disabled {
+  opacity: 0.75;
+}
+
+.chain-error {
+  text-align: center;
+  padding-left: 0;
+}
+
+.chain-submit:disabled {
+  opacity: 0.88;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .chain-tl {
+    transform: translate(0, -50%) rotate(-122deg);
+  }
+  .chain-tr {
+    transform: translate(0, -50%) rotate(-58deg);
+  }
+  .chain-bl {
+    transform: translate(0, -50%) rotate(122deg);
+  }
+  .chain-br {
+    transform: translate(0, -50%) rotate(58deg);
+  }
+  .chain-link-flat {
+    width: 48px;
+    height: 24px;
+    border-width: 5px;
+    margin-left: -10px;
+  }
+  .chain-link-edge {
+    width: 40px;
+    height: 10px;
+    margin-left: -16px;
+  }
+  .chain-lock-card {
+    padding: 24px 22px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain-padlock-wrap {
+    animation: none;
+  }
+}
+
+/* === Scratch Card Chain-Lock Overlay === */
+.scratch-chain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(12, 5, 18, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.mini-chain-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.mini-chain-inner {
+  display: flex;
+  align-items: center;
+  transform-origin: 0 50%;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
+}
+
+.mini-chain-tl {
+  transform: translate(0, -50%) rotate(-152deg);
+}
+
+.mini-chain-tr {
+  transform: translate(0, -50%) rotate(-28deg);
+}
+
+.mini-chain-bl {
+  transform: translate(0, -50%) rotate(152deg);
+}
+
+.mini-chain-br {
+  transform: translate(0, -50%) rotate(28deg);
+}
+
+.mini-link.chain-link-flat {
+  width: 38px;
+  height: 19px;
+  border-width: 4.5px;
+  margin-left: -8px;
+}
+
+.mini-link.chain-link-edge {
+  width: 31px;
+  height: 8.5px;
+  margin-left: -12px;
+}
+
+.mini-padlock-btn {
+  position: relative;
+  z-index: 3;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.mini-burst-ring {
+  top: 12px;
+  width: 58px;
+  height: 58px;
+}
+
+.mini-padlock-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #ffe3ee;
+  background: rgba(24, 9, 25, 0.84);
+  border: 1px solid rgba(255, 178, 206, 0.45);
+  border-radius: 99px;
+  padding: 4px 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.scratch-locked-msg {
+  color: #ffb9d3;
+  font-style: italic;
+  font-size: 12.5px;
+  transition: opacity 0.25s ease;
+}
