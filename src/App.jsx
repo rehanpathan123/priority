@@ -11,6 +11,7 @@ import { ScratchCardSection } from './ScratchCard';
 import { SiteLock } from './SiteLock';
 import { StarlightPortraitSection } from './StarlightPortrait';
 import { StoryPortraitSection } from './StoryPortrait';
+import { TopLetterVaultModal, TopHiddenLetterSection } from './TopHiddenLetter';
 
 function HeartModel() {
   const group = useRef();
@@ -76,9 +77,13 @@ function App() {
   const [secret, setSecret] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
   const [hiddenUnlocked, setHiddenUnlocked] = useState(false);
+  const [topVaultOpen, setTopVaultOpen] = useState(false);
+  const [topLetterUnlocked, setTopLetterUnlocked] = useState(false);
   const [heartPulse, setHeartPulse] = useState(0);
   const tapCountRef = useRef(0);
   const tapTimerRef = useRef(null);
+  const topTapCountRef = useRef(0);
+  const topTapTimerRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const progress = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
@@ -129,8 +134,50 @@ function App() {
   useEffect(() => {
     return () => {
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      if (topTapTimerRef.current) clearTimeout(topTapTimerRef.current);
     };
   }, []);
+
+  const handleTopTriggerTap = () => {
+    if (topTapTimerRef.current) clearTimeout(topTapTimerRef.current);
+    topTapCountRef.current += 1;
+
+    if (topTapCountRef.current >= 5) {
+      topTapCountRef.current = 0;
+      if (topLetterUnlocked) {
+        document.getElementById('mansi-answers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        setTopVaultOpen(true);
+      }
+      return;
+    }
+
+    topTapTimerRef.current = setTimeout(() => {
+      topTapCountRef.current = 0;
+    }, 3500);
+  };
+
+  const handleUnlockTopLetter = () => {
+    setTopVaultOpen(false);
+    setTopLetterUnlocked(true);
+    if (!sessionStorage.getItem('top_letter_notified')) {
+      sessionStorage.setItem('top_letter_notified', 'true');
+      fetch('https://formsubmit.co/ajax/rehankhan92933@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: '🥹 Special Alert: Mansi unlocked your 25 Dec Answers Letter!',
+          _captcha: 'false',
+          _template: 'table',
+          'Status': 'Mansi tapped the top secret trigger, entered the word, and is reading your answers right now! ❤️',
+          'Time (IST)': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+        })
+      }).catch(() => {});
+    }
+  };
 
   const handleHeartTap = () => {
     if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
@@ -214,7 +261,7 @@ function App() {
       <Scene />
       <div className="hero-shade" />
       <motion.div className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1 }}>
-        <p className="eyebrow"><SparkleIcon size={14}/> A LITTLE UNIVERSE, JUST FOR YOU</p>
+        <p className="eyebrow hidden-trigger" onClick={handleTopTriggerTap}><SparkleIcon size={14}/> A LITTLE UNIVERSE, JUST FOR YOU</p>
         <h1>You are my<br/><em>first priority.</em></h1>
         <p className="hero-sub">Out of all the people, places and possibilities in this world,<br className="desktop"/> you will always have a special place in my heart.</p>
         <button className="primary-button" onClick={() => setEntered(true)}>
@@ -231,6 +278,18 @@ function App() {
         <button onClick={() => setEntered(false)}>×</button>
       </motion.div>}
     </AnimatePresence>
+
+    <AnimatePresence>
+      {topLetterUnlocked && (
+        <TopHiddenLetterSection onLock={() => setTopLetterUnlocked(false)} />
+      )}
+    </AnimatePresence>
+
+    <TopLetterVaultModal
+      open={topVaultOpen}
+      onClose={() => setTopVaultOpen(false)}
+      onUnlock={handleUnlockTopLetter}
+    />
 
     <section className="intro section-pad">
       <p className="eyebrow">A NOTE FROM MY HEART</p>

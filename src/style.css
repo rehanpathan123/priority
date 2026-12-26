@@ -1630,3 +1630,129 @@
   font-size: 12.5px;
   transition: opacity 0.25s ease;
 }
+
+/* === Top Hidden Letter for Mansi (25 Dec Q&A) === */
+.top-hidden-section {
+  background: radial-gradient(ellipse at 50% 18%, #2e112d 0%, #120718 55%, #09050d 100%);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 178, 206, 0.22);
+  border-bottom: 1px solid rgba(255, 178, 206, 0.22);
+}
+
+.top-hidden-glow {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  left: calc(50% - 260px);
+  top: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 102, 163, 0.22), rgba(141, 77, 255, 0.08) 55%, transparent 72%);
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.top-hidden-card {
+  position: relative;
+  max-width: 780px;
+  width: 100%;
+  border: 1px solid rgba(255, 184, 210, 0.36);
+  border-radius: 30px;
+  background: linear-gradient(155deg, rgba(44, 17, 42, 0.96), rgba(14, 7, 21, 0.99));
+  padding: 68px 50px 54px;
+  text-align: center;
+  box-shadow: 0 36px 120px rgba(0, 0, 0, 0.68), 0 0 85px rgba(232, 79, 137, 0.14);
+}
+
+.top-hidden-lock-chip {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  border: 1px solid rgba(255, 154, 189, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f3c4d7;
+  border-radius: 99px;
+  padding: 7px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.top-hidden-lock-chip:hover {
+  background: rgba(255, 127, 171, 0.14);
+  border-color: rgba(255, 154, 189, 0.6);
+  color: #fff;
+}
+
+.top-letter-body {
+  max-width: 660px;
+}
+
+.qa-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 26px 0 30px;
+}
+
+.qa-block {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 154, 189, 0.2);
+  background: rgba(255, 127, 171, 0.05);
+  padding: 22px 24px 10px;
+}
+
+.qa-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px dashed rgba(255, 184, 210, 0.2);
+}
+
+.qa-num {
+  flex-shrink: 0;
+  color: #ff9cbd;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.qa-question {
+  margin: 0 !important;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #ffc5db;
+}
+
+.qa-answer p {
+  margin: 0 0 12px 0 !important;
+  color: #f0dde7;
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+
+@media (max-width: 720px) {
+  .top-hidden-card {
+    padding: 62px 22px 42px;
+  }
+  .top-hidden-lock-chip {
+    top: 16px;
+    right: 16px;
+  }
+  .qa-block {
+    padding: 18px 16px 8px;
+  }
+  .qa-question {
+    font-size: 15.5px;
+  }
+}
